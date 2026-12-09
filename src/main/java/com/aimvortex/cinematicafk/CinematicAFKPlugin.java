@@ -187,6 +187,8 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
         session.task = new BukkitRunnable() {
             private double angle;
             private int ticks;
+            private int modeHoldTicks;
+            private CameraMode activeMode = (s.mode == CameraMode.AUTO || s.mode == CameraMode.SMART) ? CameraMode.ORBIT : s.mode;
             @Override public void run() {
                 if (!player.isOnline() || !camera.isValid() || !player.getWorld().equals(world)) {
                     stopCinematic(player, player.getUniqueId(), false); cancel(); return;
@@ -196,6 +198,17 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
                     if (tps.length > 0 && tps[0] < getConfig().getDouble("performance.minimum-tps", 17.0)) return;
                 }
                 CameraMode activeMode = effectiveMode(player, s.mode, ticks);
+                if (s.mode == CameraMode.AUTO && modeHoldTicks++ >= 400) {
+                    CameraMode[] paths = {CameraMode.ORBIT, CameraMode.DRONE, CameraMode.LOW, CameraMode.PANORAMA};
+                    int current = Arrays.asList(paths).indexOf(activeMode);
+                    activeMode = paths[(current + 1) % paths.length];
+                    modeHoldTicks = 0;
+                } else if (s.mode == CameraMode.SMART && modeHoldTicks++ >= 100) {
+                    activeMode = selectSmartMode(player);
+                    modeHoldTicks = 0;
+                } else if (s.mode != CameraMode.AUTO && s.mode != CameraMode.SMART) {
+                    activeMode = s.mode;
+                }
                 double radius = calculateRadius(player, s, angle);
                 double baseHeight = s.height;
                 double radians = Math.toRadians(angle);
@@ -271,6 +284,17 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
                 || biome.contains("MANGROVE")) {
             return CameraMode.LOW;
         }
+        return CameraMode.ORBIT;
+    }
+
+    private CameraMode selectSmartMode(Player player) {
+        String biome = player.getLocation().getBlock().getBiome().name();
+        int surfaceY = player.getWorld().getHighestBlockYAt(player.getLocation());
+        int playerY = player.getLocation().getBlockY();
+        int terrainRise = surfaceY - playerY;
+        if (biome.contains("OCEAN") || biome.contains("RIVER") || biome.contains("BEACH")) return CameraMode.PANORAMA;
+        if (biome.contains("MOUNTAIN") || biome.contains("PEAK") || biome.contains("HILLS") || terrainRise > 12) return CameraMode.DRONE;
+        if (biome.contains("FOREST") || biome.contains("JUNGLE") || biome.contains("SWAMP")) return CameraMode.LOW;
         return CameraMode.ORBIT;
     }
 
