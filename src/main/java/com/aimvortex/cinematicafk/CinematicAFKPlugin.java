@@ -339,8 +339,15 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
     }
 
     @EventHandler public void onMove(PlayerMoveEvent e) {
+        // While the client is viewing the remote camera entity, its camera position can
+        // generate movement packets. Do not mistake those packets for real player activity.
+        if (sessions.containsKey(e.getPlayer().getUniqueId())) return;
         if (movedOrLooked(e.getFrom(), e.getTo())) activity(e.getPlayer());
     }
+    // Explicit input still lets the player leave cinematic mode while camera movement is ignored.
+    @EventHandler public void onSneak(PlayerToggleSneakEvent e) { activity(e.getPlayer()); }
+    @EventHandler public void onSprint(PlayerToggleSprintEvent e) { activity(e.getPlayer()); }
+    @EventHandler public void onHotbarChange(PlayerItemHeldEvent e) { activity(e.getPlayer()); }
     @EventHandler public void onInteract(PlayerInteractEvent e) { activity(e.getPlayer()); }
     @EventHandler public void onDrop(PlayerDropItemEvent e) { activity(e.getPlayer()); }
     @EventHandler public void onSwap(PlayerSwapHandItemsEvent e) { activity(e.getPlayer()); }
