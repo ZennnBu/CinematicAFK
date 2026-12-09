@@ -395,7 +395,9 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
 
     private void openGui(Player player) {
         PlayerSettings s = settings(player);
-        Inventory gui = Bukkit.createInventory(null, 54, Component.text("CinematicAFK PRO"));
+        CinematicMenuHolder holder = new CinematicMenuHolder();
+        Inventory gui = Bukkit.createInventory(holder, 54, Component.text("CinematicAFK PRO"));
+        holder.inventory = gui;
         gui.setItem(10, item(s.enabled ? Material.LIME_DYE : Material.GRAY_DYE, "Personal: " + (s.enabled ? "ENABLED" : "DISABLED"), "Click to toggle your cinematic camera."));
         gui.setItem(11, item(Material.COMPASS, "Radius: " + (s.autoRadius ? "AUTO" : (int)s.radius + " blocks"), "Click to toggle AUTO / MANUAL."));
         gui.setItem(12, item(Material.SPYGLASS, "Radius value: " + (int)s.radius, "Click to cycle 5 to 50 blocks."));
@@ -403,7 +405,7 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
         gui.setItem(14, item(Material.REPEATER, "AFK delay: " + s.afkSeconds + " sec", "Click to cycle AFK delay."));
         gui.setItem(15, item(Material.ARMOR_STAND, "Camera height: " + String.format(Locale.US,"%.1f",s.height), "Click to cycle camera height."));
         gui.setItem(16, item(Material.SUNFLOWER, "Camera path: " + s.mode, "Click to cycle ORBIT / DRONE / LOW / PANORAMA / AUTO / SMART."));
-        gui.setItem(19, item(Material.CLOCK, "Cinematic duration: " + (s.duration == 0 ? "Unlimited" : s.duration + " sec"), "Click to cycle duration."));
+        gui.setItem(19, item(Material.CLOCK, "Cinematic view time: " + (s.duration == 0 ? "Unlimited" : s.duration + " sec"), "Left-click: increase time. Right-click: decrease time. 0 = Unlimited."));
         gui.setItem(21, item(s.irisPreference ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE,
                 "Iris preference: " + (s.irisPreference ? "ON" : "OFF"), "Preference only; client shader toggle is not server-accessible."));
         gui.setItem(23, item(Material.FILLED_MAP, "Scene: " + sceneName(player), "Biome-aware framing; does not change world time/weather."));
@@ -432,7 +434,7 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
 
     @EventHandler public void onInventoryClick(InventoryClickEvent e) {
         if (!(e.getWhoClicked() instanceof Player p)) return;
-        if (!e.getView().getTitle().equals("CinematicAFK PRO")) return;
+        if (!(e.getView().getTopInventory().getHolder() instanceof CinematicMenuHolder)) return;
         e.setCancelled(true);
         if (e.getClickedInventory() == null || e.getClickedInventory() != e.getView().getTopInventory()) return;
         PlayerSettings s = settings(p);
@@ -444,7 +446,17 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
             case 14 -> s.afkSeconds = s.afkSeconds >= 60 ? 5 : s.afkSeconds + 5;
             case 15 -> s.height = s.height >= 12 ? 1 : s.height + 1;
             case 16 -> s.mode = CameraMode.values()[(s.mode.ordinal()+1) % CameraMode.values().length];
-            case 19 -> s.duration = s.duration == 0 ? 30 : s.duration == 30 ? 60 : s.duration == 60 ? 120 : 0;
+            case 19 -> {
+                int[] durationOptions = {0, 30, 60, 120, 300, 600};
+                int current = 0;
+                for (int i = 0; i < durationOptions.length; i++) {
+                    if (durationOptions[i] == s.duration) { current = i; break; }
+                }
+                int next = e.isRightClick()
+                        ? (current - 1 + durationOptions.length) % durationOptions.length
+                        : (current + 1) % durationOptions.length;
+                s.duration = durationOptions[next];
+            }
             case 21 -> s.irisPreference = !s.irisPreference;
             case 31 -> {
                 if (!p.hasPermission("cinematicafk.admin")) return;
@@ -495,6 +507,11 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
             default -> sender.sendMessage("Usage: /cafk [enable|disable|reload|top]");
         }
         return true;
+    }
+
+    private static final class CinematicMenuHolder implements org.bukkit.inventory.InventoryHolder {
+        private Inventory inventory;
+        @Override public Inventory getInventory() { return inventory; }
     }
 
     private static final class CameraSession {
