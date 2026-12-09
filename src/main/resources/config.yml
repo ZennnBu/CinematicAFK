@@ -1,4 +1,4 @@
-# CinematicAFK - Paper 1.21.1
+# CinematicAFK - Paper 1.21.1 / Java 21
 enabled: true
 
 afk:
@@ -10,12 +10,32 @@ camera:
   auto-radius: true
   default-radius: 12.0
   minimum-radius: 5.0
-  maximum-radius: 30.0
+  maximum-radius: 50.0
   auto-radius-min: 6.0
-  auto-radius-max: 24.0
-  # 15 degrees/second completes one 360-degree orbit in 24 seconds.
+  auto-radius-max: 32.0
   degrees-per-second: 15.0
   vertical-wave: 0.45
 
+# Players with this permission bypass AFK cinematic mode.
+# Add world names here to disable the feature in those worlds.
+disabled-worlds: []
+
+performance:
+  pause-on-low-tps: true
+  minimum-tps: 17.0
+
+scenes:
+  biome-aware-height: true
+  # Scene framing reacts to biome, but does not change global world time/weather.
+  personal-time-weather-packets: false
+
+rewards:
+  # 0 disables AFK rewards. Example: 3600 = one reward per hour of cinematic AFK.
+  interval-seconds: 0
+  # Console commands; use %player% for the player name.
+  commands: []
+
+stats-save-period-ticks: 1200
+
 gui:
-  title: "CinematicAFK"
+  title: "CinematicAFK PRO"
