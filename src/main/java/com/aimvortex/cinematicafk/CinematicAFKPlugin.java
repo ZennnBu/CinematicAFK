@@ -320,8 +320,14 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
             case 22 -> s.irisPreference = !s.irisPreference;
             case 31 -> {
                 if (!player.hasPermission("cinematicafk.admin")) return;
-                getConfig().set("enabled", !getConfig().getBoolean("enabled", true));
+                boolean nowEnabled = !getConfig().getBoolean("enabled", true);
+                getConfig().set("enabled", nowEnabled);
                 saveConfig();
+                if (!nowEnabled) {
+                    for (UUID uuid : new ArrayList<>(sessions.keySet())) {
+                        stopCinematic(Bukkit.getPlayer(uuid), uuid, false);
+                    }
+                }
             }
             default -> { return; }
         }
