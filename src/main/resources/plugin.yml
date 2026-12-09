@@ -1,0 +1,18 @@
+name: CinematicAFK
+version: '${version}'
+main: com.aimvortex.cinematicafk.CinematicAFKPlugin
+api-version: '1.21'
+depend: [ProtocolLib]
+author: AimVortex
+description: Personal 360-degree cinematic AFK camera for Paper 1.21.1
+commands:
+  cafk:
+    description: Open CinematicAFK settings or manage the plugin
+    usage: /cafk [enable|disable|reload]
+permissions:
+  cinematicafk.use:
+    description: Use personal CinematicAFK settings
+    default: true
+  cinematicafk.admin:
+    description: Manage global CinematicAFK settings
+    default: op
