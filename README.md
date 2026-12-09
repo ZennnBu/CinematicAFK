@@ -10,7 +10,9 @@ A Paper 1.21.1 plugin with a private 360-degree cinematic AFK camera.
 ## Included features
 - 10-second default AFK detection and personal AFK delay.
 - Private continuous 360-degree orbit camera; other players keep seeing the real AFK player.
-- Four camera paths: ORBIT, DRONE, LOW, PANORAMA.
+- Six camera choices: ORBIT, DRONE, LOW, PANORAMA, AUTO, SMART.
+- AUTO mode automatically rotates through all four cinematic paths during an AFK session (interval configurable).
+- SMART mode chooses a camera path from the local biome and terrain: panoramic for coasts/water, drone for elevated terrain, low-angle for dense vegetation, and orbit as the general fallback.
 - Personal GUI for enable/disable, automatic/manual radius, radius, rotation speed, height, camera path, and duration.
 - Automatic radius uses the player's view distance and block ray tracing to shorten the path around nearby obstructions.
 - Biome-aware camera framing for ocean/river and forest/jungle environments.
