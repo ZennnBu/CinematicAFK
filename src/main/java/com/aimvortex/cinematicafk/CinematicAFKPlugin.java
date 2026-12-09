@@ -195,6 +195,7 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
                     double[] tps = Bukkit.getTPS();
                     if (tps.length > 0 && tps[0] < getConfig().getDouble("performance.minimum-tps", 17.0)) return;
                 }
+                CameraMode activeMode = effectiveMode(player, s.mode, ticks);
                 double radius = calculateRadius(player, s, angle);
                 double baseHeight = s.height;
                 double radians = Math.toRadians(angle);
