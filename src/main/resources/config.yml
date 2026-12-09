@@ -15,6 +15,8 @@ camera:
   auto-radius-max: 32.0
   degrees-per-second: 15.0
   vertical-wave: 0.45
+  # AUTO mode switches between ORBIT, DRONE, LOW and PANORAMA at this interval.
+  auto-mode-interval-seconds: 20
 
 # Players with this permission bypass AFK cinematic mode.
 # Add world names here to disable the feature in those worlds.
