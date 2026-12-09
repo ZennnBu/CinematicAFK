@@ -49,7 +49,7 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
     private YamlConfiguration playersData;
     private File playersFile;
 
-    private enum CameraMode { ORBIT, DRONE, LOW, PANORAMA }
+    private enum CameraMode { ORBIT, DRONE, LOW, PANORAMA, AUTO, SMART }
 
     @Override
     public void onEnable() {
@@ -201,7 +201,7 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
                 double x = Math.cos(radians) * radius;
                 double z = Math.sin(radians) * radius;
                 double y = baseHeight;
-                switch (s.mode) {
+                switch (activeMode) {
                     case DRONE -> { y += 5.0 + Math.sin(radians * 0.5) * 2.0; radius *= 0.92; x = Math.cos(radians) * radius; z = Math.sin(radians) * radius; }
                     case LOW -> y = Math.max(0.8, baseHeight * 0.35);
                     case PANORAMA -> { y += Math.sin(radians * 1.5) * 0.7; radius *= 1.25; x = Math.cos(radians) * radius; z = Math.sin(radians) * radius; }
@@ -236,6 +236,41 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
                 }
             }
         }.runTaskTimer(this, 1L, 1L);
+    }
+
+    /**
+     * AUTO rotates through every camera path during one AFK session.
+     * SMART selects a path from the local biome and nearby terrain without
+     * changing the server's world time, weather, or other players' view.
+     */
+    private CameraMode effectiveMode(Player player, CameraMode selected, int ticks) {
+        if (selected == CameraMode.AUTO) {
+            CameraMode[] paths = { CameraMode.ORBIT, CameraMode.DRONE, CameraMode.LOW, CameraMode.PANORAMA };
+            int intervalTicks = Math.max(100, getConfig().getInt("camera.auto-mode-interval-seconds", 20) * 20);
+            return paths[(ticks / intervalTicks) % paths.length];
+        }
+        if (selected != CameraMode.SMART) return selected;
+        return chooseSmartMode(player);
+    }
+
+    private CameraMode chooseSmartMode(Player player) {
+        Location at = player.getLocation();
+        String biome = at.getBlock().getBiome().name();
+        int highest = at.getWorld().getHighestBlockYAt(at);
+        int terrainRelief = highest - at.getBlockY();
+
+        if (biome.contains("OCEAN") || biome.contains("RIVER") || biome.contains("BEACH")) {
+            return CameraMode.PANORAMA;
+        }
+        if (biome.contains("MOUNTAIN") || biome.contains("PEAK") || biome.contains("HILL")
+                || terrainRelief >= 8) {
+            return CameraMode.DRONE;
+        }
+        if (biome.contains("FOREST") || biome.contains("JUNGLE") || biome.contains("SWAMP")
+                || biome.contains("MANGROVE")) {
+            return CameraMode.LOW;
+        }
+        return CameraMode.ORBIT;
     }
 
     private double calculateRadius(Player player, PlayerSettings s, double angle) {
@@ -332,7 +367,7 @@ public final class CinematicAFKPlugin extends JavaPlugin implements Listener {
         gui.setItem(13, item(Material.CLOCK, "Orbit speed: " + (int)s.speed + "°/sec", "Click to cycle rotation speed."));
         gui.setItem(14, item(Material.REPEATER, "AFK delay: " + s.afkSeconds + " sec", "Click to cycle AFK delay."));
         gui.setItem(15, item(Material.ARMOR_STAND, "Camera height: " + String.format(Locale.US,"%.1f",s.height), "Click to cycle camera height."));
-        gui.setItem(16, item(Material.SUNFLOWER, "Camera path: " + s.mode, "Click to cycle ORBIT / DRONE / LOW / PANORAMA."));
+        gui.setItem(16, item(Material.SUNFLOWER, "Camera path: " + s.mode, "Click to cycle ORBIT / DRONE / LOW / PANORAMA / AUTO / SMART."));
         gui.setItem(19, item(Material.CLOCK, "Cinematic duration: " + (s.duration == 0 ? "Unlimited" : s.duration + " sec"), "Click to cycle duration."));
         gui.setItem(21, item(s.irisPreference ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE,
                 "Iris preference: " + (s.irisPreference ? "ON" : "OFF"), "Preference only; client shader toggle is not server-accessible."));
