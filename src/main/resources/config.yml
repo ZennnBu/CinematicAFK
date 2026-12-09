@@ -1,0 +1,21 @@
+# CinematicAFK - Paper 1.21.1
+enabled: true
+
+afk:
+  default-seconds: 10
+  minimum-seconds: 3
+  maximum-seconds: 300
+
+camera:
+  auto-radius: true
+  default-radius: 12.0
+  minimum-radius: 5.0
+  maximum-radius: 30.0
+  auto-radius-min: 6.0
+  auto-radius-max: 24.0
+  # 15 degrees/second completes one 360-degree orbit in 24 seconds.
+  degrees-per-second: 15.0
+  vertical-wave: 0.45
+
+gui:
+  title: "CinematicAFK"
